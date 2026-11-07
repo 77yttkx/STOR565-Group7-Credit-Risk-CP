@@ -1,0 +1,15 @@
+# Replace the placeholders with real GitHub usernames. Owners are auto-requested as reviewers.
+/cleaning_eda_outputs/                        @ETHAN_GITHUB
+/Credit_Card_Cleaning_EDA_Colab.ipynb         @ETHAN_GITHUB
+/report/02_data.md                            @ETHAN_GITHUB
+/baseline_lr_outputs/                         @GLORIA_GITHUB
+/Credit_Card_LR_Baseline_Colab.ipynb          @GLORIA_GITHUB
+/Baseline_Section.md                          @GLORIA_GITHUB
+/cp/                                          @YUQI_GITHUB
+/cp_outputs/                                  @YUQI_GITHUB
+/report/04_cp_method.md                       @YUQI_GITHUB
+/experiments/                                 @XIYUN_GITHUB
+/report/05_results.md                         @XIYUN_GITHUB
+/report/01_intro_lit.md                       @JIAYIN_GITHUB
+/report/06_discussion.md                      @JIAYIN_GITHUB
+/slides/                                      @JIAYIN_GITHUB

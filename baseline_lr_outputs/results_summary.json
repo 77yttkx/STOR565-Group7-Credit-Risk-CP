@@ -1,0 +1,519 @@
+{
+  "split": {
+    "Training": {
+      "rows": 18000,
+      "defaults": 3993,
+      "default_rate": 0.22183333333333333
+    },
+    "Calibration": {
+      "rows": 6000,
+      "defaults": 1285,
+      "default_rate": 0.21416666666666667
+    },
+    "Test": {
+      "rows": 6000,
+      "defaults": 1358,
+      "default_rate": 0.22633333333333333
+    }
+  },
+  "n_features": {
+    "indicators": 73,
+    "numeric": 14,
+    "total": 87
+  },
+  "unseen_codes": {
+    "PAY_2": [
+      8
+    ],
+    "PAY_5": [
+      8
+    ]
+  },
+  "encoding_check": {
+    "Codes as numbers, scaled (naive)": {
+      "CV ROC-AUC": 0.7192389068518508,
+      "fold SD": 0.0044440945633859065,
+      "CV log loss": 0.4676516801825924
+    },
+    "One-hot categories, raw money scaled": {
+      "CV ROC-AUC": 0.7673676139615606,
+      "fold SD": 0.001078842270311953,
+      "CV log loss": 0.43796846604965856
+    },
+    "One-hot categories, arcsinh(money) scaled": {
+      "CV ROC-AUC": 0.7729121455124992,
+      "fold SD": 0.004882997650198346,
+      "CV log loss": 0.4347258278425863
+    }
+  },
+  "bill_corr": {
+    "raw": 0.9523036538574126,
+    "arcsinh": 0.7100640730862922
+  },
+  "tuning": {
+    "best_C": 0.03162277660168379,
+    "money_transform": "arcsinh",
+    "cv_roc_auc": 0.7732815802214926,
+    "cv_roc_auc_fold_sd": 0.005744790169041021,
+    "cv_log_loss_at_best": 0.43460375031007265,
+    "best_log_loss_any": 0.4341705770186331,
+    "auc_range_C_0.01_to_100_arcsinh": [
+      0.7722942307454435,
+      0.7732815802214926
+    ],
+    "arcsinh_gain_min_max": [
+      0.003485720495440159,
+      0.005940971041891396
+    ],
+    "lbfgs_iterations": 59,
+    "n_settings": 22,
+    "n_fits": 110
+  },
+  "threshold": {
+    "t_f1_oof": 0.2515037180565377,
+    "oof_precision": 0.5104351687388987,
+    "oof_recall": 0.5757575757575758,
+    "oof_f1": 0.5411321642932799,
+    "oof_roc_auc": 0.7732573911963555
+  },
+  "test_metrics": {
+    "Majority-class baseline": {
+      "Accuracy": 0.7736666666666667,
+      "Precision": null,
+      "Recall": 0.0,
+      "F1": 0.0,
+      "ROC-AUC": 0.5,
+      "Average precision": 0.22633333333333333,
+      "Log loss": 0.5348661404709169,
+      "Brier": 0.17512680555555554,
+      "Flagged share": 0.0,
+      "TP": 0.0,
+      "FP": 0.0,
+      "TN": 4642.0,
+      "FN": 1358.0
+    },
+    "Logistic regression, t = 0.5000": {
+      "Accuracy": 0.8103333333333333,
+      "Precision": 0.6603498542274052,
+      "Recall": 0.3335787923416789,
+      "F1": 0.4432485322896282,
+      "ROC-AUC": 0.7784679043046171,
+      "Average precision": 0.5424290181919739,
+      "Log loss": 0.43931278931108847,
+      "Brier": 0.1384277183486073,
+      "Flagged share": 0.11433333333333333,
+      "TP": 453.0,
+      "FP": 233.0,
+      "TN": 4409.0,
+      "FN": 905.0
+    },
+    "Logistic regression, t = 0.2515 (OOF F1-tuned)": {
+      "Accuracy": 0.7755,
+      "Precision": 0.5034225264467953,
+      "Recall": 0.5957290132547864,
+      "F1": 0.5456998313659359,
+      "ROC-AUC": 0.7784679043046171,
+      "Average precision": 0.5424290181919739,
+      "Log loss": 0.43931278931108847,
+      "Brier": 0.1384277183486073,
+      "Flagged share": 0.2678333333333333,
+      "TP": 809.0,
+      "FP": 798.0,
+      "TN": 3844.0,
+      "FN": 549.0
+    }
+  },
+  "threshold_move": {
+    "extra_TP": 356,
+    "extra_FP": 565
+  },
+  "auc_train_oof_test": {
+    "Training (in-sample)": 0.7773493937085695,
+    "Training (OOF)": 0.7732573911963555,
+    "Test": 0.7784679043046171
+  },
+  "test_ci": {
+    "ROC-AUC": {
+      "estimate": 0.7784679043046171,
+      "95% CI low": 0.7646087029435971,
+      "95% CI high": 0.7933276241834931
+    },
+    "Average precision": {
+      "estimate": 0.5424290181919739,
+      "95% CI low": 0.5138258634666433,
+      "95% CI high": 0.5743558416647062
+    },
+    "Log loss": {
+      "estimate": 0.43931278931108847,
+      "95% CI low": 0.4252717554579817,
+      "95% CI high": 0.4537835833228018
+    },
+    "Brier": {
+      "estimate": 0.1384277183486073,
+      "95% CI low": 0.13293575533297391,
+      "95% CI high": 0.14410405937845278
+    }
+  },
+  "duplicates": {
+    "repeated IDs": 0.0,
+    "extra repeated predictor profiles (all 30,000 rows)": 56.0,
+    "extra repeated predictor + outcome records": 35.0,
+    "test rows whose predictors match a training/calibration row": 21.0,
+    "of which match a training row": 17.0,
+    "test rows matching predictors AND outcome outside test": 14.0,
+    "test ROC-AUC, all rows": 0.7784679043046171,
+    "test ROC-AUC, predictor-matched rows removed": 0.7788322465385191
+  },
+  "calibration": {
+    "mean_predicted": 0.22717242823057113,
+    "observed_rate": 0.22633333333333333,
+    "calibration_slope": 1.000132083488841,
+    "calibration_intercept": -0.005847429560349159,
+    "max_abs_bin_gap": 0.04418510290822214,
+    "bins_with_mean_inside_95CI": 9
+  },
+  "reliability_bins": [
+    {
+      "bin": 0,
+      "n": 600,
+      "defaults": 38,
+      "mean_predicted": 0.06876493399294097,
+      "observed_rate": 0.06333333333333334,
+      "ci_low": 0.04648686348679297,
+      "ci_high": 0.08573589161984428,
+      "gap": -0.005431600659607627,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 1,
+      "n": 600,
+      "defaults": 40,
+      "mean_predicted": 0.0880059881959385,
+      "observed_rate": 0.06666666666666667,
+      "ci_low": 0.04933734543081518,
+      "ci_high": 0.089509663453634,
+      "gap": -0.02133932152927183,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 2,
+      "n": 600,
+      "defaults": 65,
+      "mean_predicted": 0.1020914706548288,
+      "observed_rate": 0.10833333333333334,
+      "ci_low": 0.08591015644742284,
+      "ci_high": 0.13574002465967547,
+      "gap": 0.006241862678504531,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 3,
+      "n": 600,
+      "defaults": 57,
+      "mean_predicted": 0.11805959824107298,
+      "observed_rate": 0.095,
+      "ci_low": 0.07404774966862267,
+      "ci_high": 0.12110541632722792,
+      "gap": -0.02305959824107298,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 4,
+      "n": 600,
+      "defaults": 78,
+      "mean_predicted": 0.13686610209247127,
+      "observed_rate": 0.13,
+      "ci_low": 0.10542668790624253,
+      "ci_high": 0.1592811427566333,
+      "gap": -0.006866102092471266,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 5,
+      "n": 600,
+      "defaults": 96,
+      "mean_predicted": 0.16054994641011786,
+      "observed_rate": 0.16,
+      "ci_low": 0.1328420297859674,
+      "ci_high": 0.19148408487721583,
+      "gap": -0.000549946410117852,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 6,
+      "n": 600,
+      "defaults": 128,
+      "mean_predicted": 0.20042334386106936,
+      "observed_rate": 0.21333333333333335,
+      "ci_low": 0.18243095322343877,
+      "ci_high": 0.24788322188473527,
+      "gap": 0.012909989472263989,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 7,
+      "n": 600,
+      "defaults": 168,
+      "mean_predicted": 0.2671498254243813,
+      "observed_rate": 0.28,
+      "ci_low": 0.24555935873110796,
+      "ci_high": 0.31723989193330465,
+      "gap": 0.012850174575618711,
+      "mean_inside_CI": true
+    },
+    {
+      "bin": 8,
+      "n": 600,
+      "defaults": 276,
+      "mean_predicted": 0.4158148970917779,
+      "observed_rate": 0.46,
+      "ci_low": 0.4205006222063538,
+      "ci_high": 0.5000083324599031,
+      "gap": 0.04418510290822214,
+      "mean_inside_CI": false
+    },
+    {
+      "bin": 9,
+      "n": 600,
+      "defaults": 412,
+      "mean_predicted": 0.7139981763411123,
+      "observed_rate": 0.6866666666666666,
+      "ci_low": 0.6484626823899043,
+      "ci_high": 0.7224955291675638,
+      "gap": -0.027331509674445642,
+      "mean_inside_CI": true
+    }
+  ],
+  "prob_distribution": {
+    "share_p_le_0.2": 0.6501666666666667,
+    "share_p_gt_0.5": 0.11433333333333333,
+    "share_of_defaulters_with_p_le_0.2": 0.32032400589101623
+  },
+  "contrasts": [
+    {
+      "variable": "PAY_0",
+      "code": "code \u22122 (undocumented)",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 0.8037601208055268,
+      "training n": 1638,
+      "training default rate": 0.13247863247863248
+    },
+    {
+      "variable": "PAY_0",
+      "code": "code 0 (undocumented)",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 0.5030182751540508,
+      "training n": 8845,
+      "training default rate": 0.12730356133408705
+    },
+    {
+      "variable": "PAY_0",
+      "code": "1 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.0288896011115076,
+      "training n": 2186,
+      "training default rate": 0.33989021043000917
+    },
+    {
+      "variable": "PAY_0",
+      "code": "2 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 3.874485098260077,
+      "training n": 1576,
+      "training default rate": 0.6878172588832487
+    },
+    {
+      "variable": "PAY_0",
+      "code": "3 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 2.171142874434181,
+      "training n": 213,
+      "training default rate": 0.755868544600939
+    },
+    {
+      "variable": "PAY_0",
+      "code": "4 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.663274768073939,
+      "training n": 48,
+      "training default rate": 0.7916666666666666
+    },
+    {
+      "variable": "PAY_0",
+      "code": "5 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.2668093458761658,
+      "training n": 16,
+      "training default rate": 0.5625
+    },
+    {
+      "variable": "PAY_0",
+      "code": "6 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.284472755231119,
+      "training n": 8,
+      "training default rate": 0.625
+    },
+    {
+      "variable": "PAY_0",
+      "code": "7 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.2915221537105177,
+      "training n": 6,
+      "training default rate": 0.6666666666666666
+    },
+    {
+      "variable": "PAY_0",
+      "code": "8 mo. late",
+      "reference": "paid duly (\u22121)",
+      "OR vs reference": 1.212404569262661,
+      "training n": 9,
+      "training default rate": 0.4444444444444444
+    },
+    {
+      "variable": "EDUCATION",
+      "code": "unknown",
+      "reference": "graduate school",
+      "OR vs reference": 0.579212209367595,
+      "training n": 206,
+      "training default rate": 0.06310679611650485
+    },
+    {
+      "variable": "EDUCATION",
+      "code": "university",
+      "reference": "graduate school",
+      "OR vs reference": 1.012951359490353,
+      "training n": 8380,
+      "training default rate": 0.2383054892601432
+    },
+    {
+      "variable": "EDUCATION",
+      "code": "high school",
+      "reference": "graduate school",
+      "OR vs reference": 0.947686617380099,
+      "training n": 2917,
+      "training default rate": 0.25059993143640724
+    },
+    {
+      "variable": "EDUCATION",
+      "code": "other",
+      "reference": "graduate school",
+      "OR vs reference": 0.8001015212169394,
+      "training n": 73,
+      "training default rate": 0.0958904109589041
+    },
+    {
+      "variable": "MARRIAGE",
+      "code": "unknown",
+      "reference": "married",
+      "OR vs reference": 0.792321880078816,
+      "training n": 30,
+      "training default rate": 0.1
+    },
+    {
+      "variable": "MARRIAGE",
+      "code": "single",
+      "reference": "married",
+      "OR vs reference": 0.862424251910591,
+      "training n": 9557,
+      "training default rate": 0.21167730459349168
+    },
+    {
+      "variable": "MARRIAGE",
+      "code": "other",
+      "reference": "married",
+      "OR vs reference": 0.9143967737098903,
+      "training n": 197,
+      "training default rate": 0.25888324873096447
+    },
+    {
+      "variable": "SEX",
+      "code": "female",
+      "reference": "male",
+      "OR vs reference": 0.8982314300778996,
+      "training n": 10873,
+      "training default rate": 0.20813023084705234
+    }
+  ],
+  "numeric_or_per_sd": {
+    "LIMIT_BAL": 0.8233896919451446,
+    "PAY_AMT2": 0.8294785382213721,
+    "PAY_AMT1": 0.8489496178506181,
+    "PAY_AMT3": 0.857494663069277,
+    "BILL_AMT3": 1.1387350195745218,
+    "BILL_AMT6": 1.1092318223878617,
+    "BILL_AMT5": 0.9151595121610239,
+    "PAY_AMT5": 0.9243143310978483,
+    "PAY_AMT4": 0.9316227656888887,
+    "BILL_AMT4": 1.0627989281170076,
+    "BILL_AMT1": 0.9429476933120556,
+    "AGE": 1.0497711898497857,
+    "PAY_AMT6": 0.9698578862423392,
+    "BILL_AMT2": 1.0150153692344093
+  },
+  "max_abs_weight_sex_age": 0.059646665798435416,
+  "ablation": {
+    "nothing (selected model)": {
+      "CV ROC-AUC": 0.7732815802214926,
+      "drop in AUC": 0.0,
+      "CV log loss": 0.43460375031007265
+    },
+    "September status (PAY_0)": {
+      "CV ROC-AUC": 0.7419748470132539,
+      "drop in AUC": 0.031306733208238735,
+      "CV log loss": 0.45751703260257204
+    },
+    "All six status columns": {
+      "CV ROC-AUC": 0.7151063238279151,
+      "drop in AUC": 0.05817525639357757,
+      "CV log loss": 0.47716648075365703
+    },
+    "Earlier five status columns (PAY_2\u2013PAY_6)": {
+      "CV ROC-AUC": 0.7688562752802328,
+      "drop in AUC": 0.004425304941259811,
+      "CV log loss": 0.4379688279273052
+    },
+    "Bill amounts (BILL_AMT1\u20136)": {
+      "CV ROC-AUC": 0.7724538113227516,
+      "drop in AUC": 0.0008277688987410325,
+      "CV log loss": 0.4345958281438258
+    },
+    "Payment amounts (PAY_AMT1\u20136)": {
+      "CV ROC-AUC": 0.7687749372029321,
+      "drop in AUC": 0.004506643018560519,
+      "CV log loss": 0.43696764695903856
+    },
+    "Credit limit (LIMIT_BAL)": {
+      "CV ROC-AUC": 0.7692386918609263,
+      "drop in AUC": 0.004042888360566321,
+      "CV log loss": 0.4363725928620439
+    },
+    "Demographics (SEX, EDUCATION, MARRIAGE, AGE)": {
+      "CV ROC-AUC": 0.7715907536043883,
+      "drop in AUC": 0.0016908266171042907,
+      "CV log loss": 0.43561745444774935
+    }
+  },
+  "sensitivity": {
+    "selected model": {
+      "CV ROC-AUC": 0.7732815802214926,
+      "CV log loss": 0.43460375031007265
+    },
+    "age as cubic spline": {
+      "CV ROC-AUC": 0.7728378637461668,
+      "CV log loss": 0.43482180962042205
+    },
+    "arcsinh(amount / 1000)": {
+      "CV ROC-AUC": 0.7729936815690076,
+      "CV log loss": 0.4344647295725144
+    }
+  },
+  "worked_example": {
+    "ID": 2939,
+    "z": 0.28119213758095296,
+    "p": 0.5698384680855497,
+    "intercept": -1.0521377726057781,
+    "sum_fx_w": 1.333329910186731,
+    "label": 0
+  }
+}

@@ -1,0 +1,17 @@
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.log
+
+# Raw dataset
+default of credit card clients.xls
+
+# Local secrets
+.env.*
+!.env.example
+*.pem
+*.key
