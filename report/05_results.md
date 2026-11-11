@@ -12,7 +12,7 @@ For each alpha in {0.20, 0.10, 0.05} (targets 80%, 90%, 95%), we evaluate the 6,
 - **Singleton accuracy**: among customers given a single label, the share for whom that label is correct.
 - **Class-wise coverage**: coverage computed separately for non-defaulters (y = 0, n = 4,642) and defaulters (y = 1, n = 1,358).
 
-## 5.2 Marginal coverage meets the targets
+## 5.2 Marginal coverage is close to the targets
 
 | alpha | Target | q_hat | Coverage (95% CI) | Avg. size | {0} | {1} | {0,1} | Empty | Singleton acc. |
 |---|---|---|---|---|---|---|---|---|---|
@@ -92,6 +92,6 @@ _Table 5.3. Coverage across 1,000 random calibration/test re-splits. Source: `ex
 Across re-splits, the mean coverage equals the target to one decimal place, and the spread matches the theoretical distribution closely (Figure 5.5). The official split's 78.9% at alpha = 0.20 lies inside the range of typical outcomes. Coverage falls below the target in nearly half of the re-splits, as expected for a guarantee that holds on average. Default-class coverage stayed below the target in all 1,000 re-splits at every alpha.
 
 ## 5.6 Summary of findings
-1. **The guarantee holds as stated.** Marginal coverage is 78.9%, 89.8% and 95.0% for targets of 80%, 90% and 95%. The re-splits show that the deviations are ordinary sampling variability.
+1. **Coverage is consistent with the guarantee.** Marginal coverage is 78.9%, 89.8% and 95.0% for targets of 80%, 90% and 95%. The re-splits show that the deviations are ordinary sampling variability.
 2. **Higher coverage is paid for with ambiguity.** Average set size rises from 0.95 to 1.48, and the share of {0, 1} sets rises from 0% to 48.5%. At alpha = 0.20 the threshold q_hat is below 0.5, which produces empty sets for the 4.6% of customers with the most uncertain predictions.
 3. **Coverage is not equal across classes.** Defaulters are covered at 29.0%, 58.9% and 79.2%, well below target in every split, while non-defaulters are over-covered. The marginal guarantee does not protect the minority class that matters most in credit risk.

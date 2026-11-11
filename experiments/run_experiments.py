@@ -235,7 +235,7 @@ for _, r in main.iterrows():
 ax.set(xlim=lim, ylim=lim, xticks=targets, xticklabels=tlabels,
        xlabel="Target coverage (1 − α)", ylabel="Empirical test coverage")
 ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
-ax.set_title("Marginal coverage meets its targets", loc="left")
+ax.set_title("Test coverage is close to each target", loc="left")
 ax.text(0, -0.2, "Test set, n = 6,000. Bars: 95% Clopper–Pearson intervals.", transform=ax.transAxes,
         color=INK2, fontsize=8)
 save(fig, "fig_4_coverage_vs_target.png")
