@@ -1,0 +1,3 @@
+from_target,to_target,extra_covered,extra_ambiguous,ambiguous_per_extra_covered,n_ambiguous_from,n_ambiguous_to,n_singleton_1_to
+0.8,0.9,652,1372,2.104294478527607,0,1372,219
+0.9,0.95,316,1535,4.8575949367088604,1372,2907,56

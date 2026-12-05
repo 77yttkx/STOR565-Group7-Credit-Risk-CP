@@ -2,7 +2,10 @@ numpy
 pandas
 scipy
 matplotlib
-scikit-learn==1.9.1   # CHANGE to the exact version in baseline_lr_outputs/lr_baseline_metadata.json (only needed to load the .joblib; CP does not need sklearn)
+seaborn                 # figures in the Part 1 and Part 2 notebooks
+scikit-learn==1.9.1     # same version as baseline_lr_outputs/lr_baseline_metadata.json (needed to load the .joblib)
 openpyxl
-xlrd
+xlrd==2.0.2             # reads the raw .xls in the Part 1 notebook
 pytest
+nbconvert               # run the notebooks from the command line
+ipykernel
