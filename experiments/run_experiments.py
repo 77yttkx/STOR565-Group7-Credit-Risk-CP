@@ -202,6 +202,89 @@ for a in alphas:
 rs_sum = pd.DataFrame(rows)
 rs_sum.to_csv(OUT / "cp_resplit_summary.csv", index=False)
 
+# ---------------------------------------------------------------- F. numbers used to interpret the results
+# F1. Overall coverage = pi0 * cov0 + pi1 * cov1. Smallest defaulter coverage that still meets the
+#     target if every non-defaulter were covered: (1 - alpha - pi0) / pi1. Also who the misses are.
+rows = []
+for a in alphas:
+    c0 = by_class[(by_class.alpha == a) & (by_class.y_true == 0)].iloc[0]
+    c1 = by_class[(by_class.alpha == a) & (by_class.y_true == 1)].iloc[0]
+    n_all = c0["n"] + c1["n"]
+    pi0, pi1 = c0["n"] / n_all, c1["n"] / n_all
+    miss0, miss1 = c0["n"] - c0["n_covered"], c1["n"] - c1["n_covered"]
+    rows.append({
+        "alpha": a, "target_coverage": 1 - a, "pi_0": pi0, "pi_1": pi1,
+        "coverage_y0": c0["coverage"], "coverage_y1": c1["coverage"],
+        "contribution_y0": pi0 * c0["coverage"], "contribution_y1": pi1 * c1["coverage"],
+        "coverage_overall": pi0 * c0["coverage"] + pi1 * c1["coverage"],
+        "min_y1_coverage_meeting_target": max(0.0, (1 - a - pi0) / pi1),
+        "n_missed": int(miss0 + miss1), "n_missed_y0": int(miss0), "n_missed_y1": int(miss1),
+        "share_of_misses_y1": miss1 / (miss0 + miss1),
+        "y1_rate_confident_wrong_singleton_0": c1["rate_singleton_0"],
+        # class mix of the calibration set, which determines q_hat
+        "n_calibration_y0": int((cal["y_true"] == 0).sum()), "n_calibration": len(cal),
+        "pi_0_calibration": (cal["y_true"] == 0).mean(),
+    })
+decomp = pd.DataFrame(rows)
+decomp.to_csv(OUT / "cp_class_decomposition.csv", index=False)
+
+# F2. Marginal cost of a higher target: extra ambiguous {0,1} sets per extra covered customer.
+cnt = main.assign(n_ambiguous=(main["rate_ambiguous"] * main["n_test"]).round().astype(int),
+                  n_singleton_1=(main["rate_singleton_1"] * main["n_test"]).round().astype(int))
+rows = []
+for (_, lo_r), (_, hi_r) in zip(cnt.iloc[:-1].iterrows(), cnt.iloc[1:].iterrows()):
+    extra_cov = int(hi_r["n_covered"] - lo_r["n_covered"])
+    extra_amb = int(hi_r["n_ambiguous"] - lo_r["n_ambiguous"])
+    rows.append({"from_target": lo_r["target_coverage"], "to_target": hi_r["target_coverage"],
+                 "extra_covered": extra_cov, "extra_ambiguous": extra_amb,
+                 "ambiguous_per_extra_covered": extra_amb / extra_cov,
+                 "n_ambiguous_from": int(lo_r["n_ambiguous"]), "n_ambiguous_to": int(hi_r["n_ambiguous"]),
+                 "n_singleton_1_to": int(hi_r["n_singleton_1"])})
+increments = pd.DataFrame(rows)
+increments.to_csv(OUT / "cp_tradeoff_increments.csv", index=False)
+
+# F3. Where the coverage variability comes from (continuous-score theory):
+#     calibration draw: C ~ Beta(k, n+1-k); test draw: Binomial(n_test, C) / n_test.
+#     A Clopper-Pearson interval on one split reflects only the test part.
+rows = []
+for a in alphas:
+    k = int(np.ceil((n_cal + 1) * (1 - a)))
+    A, B = k, n_cal + 1 - k
+    mean_c = A / (A + B)
+    var_cal = A * B / ((A + B) ** 2 * (A + B + 1))
+    var_test = (mean_c * (1 - mean_c) - var_cal) / 6000          # E[C(1-C)] / n_test
+    obs = main.loc[main.alpha == a, "coverage"].iloc[0]
+    g = rs[rs.alpha == a]
+    rows.append({"alpha": a, "target_coverage": 1 - a, "k": k, "expected_coverage": mean_c,
+                 "sd_calibration_part": np.sqrt(var_cal), "sd_test_part": np.sqrt(var_test),
+                 "sd_total_theory": np.sqrt(var_cal + var_test), "sd_resplits": g["coverage"].std(),
+                 "official_coverage": obs,
+                 "official_z_vs_expected": (obs - mean_c) / np.sqrt(var_cal + var_test),
+                 "share_resplits_at_or_below_official": (g["coverage"] <= obs + 1e-12).mean()})
+var_dec = pd.DataFrame(rows)
+var_dec.to_csv(OUT / "cp_variance_decomposition.csv", index=False)
+
+# F4. Link to the baseline (read-only Part 2 files): at alpha = 0.10, label 1 is in the set iff
+#     p >= 1 - q_hat, close to the OOF F1-tuned threshold. Compare who is flagged.
+meta = json.loads((ROOT / "baseline_lr_outputs" / "lr_baseline_metadata.json").read_text())
+lrm = pd.read_csv(ROOT / "baseline_lr_outputs" / "lr_test_metrics.csv", index_col=0)
+lr_tuned = lrm.loc[[i for i in lrm.index if "OOF" in i][0]]
+lr_half = lrm.loc[[i for i in lrm.index if "0.5000" in i][0]]
+rows = []
+for a in alphas:
+    g = d[d["alpha"] == a]
+    rows.append({"alpha": a, "cp_cutoff_label_1": 1 - g["q_hat"].iloc[0],
+                 "cp_share_sets_with_1": g["in_set_1"].mean(),
+                 "cp_n_sets_with_1": int(g["in_set_1"].sum()),
+                 "cp_y1_coverage": g.loc[g.y_true == 1, "in_set_1"].mean(),
+                 "cp_y1_in_singleton_1": int(((g.set_type == "{1}") & (g.y_true == 1)).sum()),
+                 "cp_y1_in_ambiguous": int(((g.set_type == "{0,1}") & (g.y_true == 1)).sum()),
+                 "lr_threshold_oof_f1": meta["threshold_f1_oof_exact"],
+                 "lr_flagged_share": lr_tuned["Flagged share"], "lr_n_flagged": int(lr_tuned["TP"] + lr_tuned["FP"]),
+                 "lr_recall": lr_tuned["Recall"], "lr_accuracy_t05": lr_half["Accuracy"]})
+vs_lr = pd.DataFrame(rows)
+vs_lr.to_csv(OUT / "cp_vs_baseline.csv", index=False)
+
 # ---------------------------------------------------------------- summary json
 summary = {
     "inputs": ["cp_outputs/cp_sets_test.csv", "baseline_lr_outputs/lr_probs_calibration.csv",
@@ -211,6 +294,10 @@ summary = {
     "main": main.to_dict(orient="records"),
     "by_class": by_class.to_dict(orient="records"),
     "resplit": rs_sum.to_dict(orient="records"),
+    "class_decomposition": decomp.to_dict(orient="records"),
+    "tradeoff_increments": increments.to_dict(orient="records"),
+    "variance_decomposition": var_dec.to_dict(orient="records"),
+    "vs_baseline": vs_lr.to_dict(orient="records"),
 }
 (OUT / "results_summary.json").write_text(json.dumps(summary, indent=2))
 print("wrote", OUT.relative_to(ROOT).as_posix())

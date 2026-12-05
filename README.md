@@ -1,50 +1,108 @@
-# STOR 565 Final Project (Group 7): Credit Default Prediction + Conformal Prediction
+# Uncertainty Quantification for Credit Card Default Prediction Using Split Conformal Prediction
 
-Baseline: **L2-regularized logistic regression**. Out-of-class method: **standard split conformal prediction (marginal CP)**.
-The project explains and demonstrates this one method; it does not compare CP variants.
-Data: UCI "Default of Credit Card Clients" (Taiwan, 2005), 30,000 customers, fixed 60/20/20 train / calibration / test split.
+STOR 565 Final Project, Group 7.
 
-## Who owns what
-| Part | Owner | Folder / files | Output others use |
-|---|---|---|---|
-| 1 Data + EDA | Ethan | `cleaning_eda_outputs/`, Part 1 notebook, `report/02_data.md` | `credit_card_{train,calibration,test}.csv`, `split_membership.csv` |
-| 2 LR baseline | Gloria | `baseline_lr_outputs/`, Part 2 notebook, `Baseline_Section.md` | `lr_probs_calibration.csv`, `lr_probs_test.csv` |
-| 3 CP implementation | Yuqi | `cp/`, `cp_outputs/`, `report/04_cp_method.md` | `cp_outputs/cp_sets_test.csv` |
-| 4 CP experiments | Xiyun | `experiments/`, `report/05_results.md` | figures, result tables |
-| 5 Research, report, slides | Jiayin | `report/`, `slides/` | final report, PPT |
+We fit an L2-regularized logistic regression to predict credit card default. We then wrap its predicted probabilities with **standard split conformal prediction** (marginal CP), which returns prediction sets with a finite-sample coverage guarantee. The sets are evaluated at 80%, 90% and 95% coverage targets.
 
-## Data flow
+## Data
+
+- **Source:** UCI Machine Learning Repository, *Default of Credit Card Clients*: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients (Yeh & Lien, 2009). The data cover 30,000 cardholders of a Taiwanese bank, April–September 2005.
+- **What is in this repo:** the cleaned data and the fixed 60/20/20 train / calibration / test split, in `cleaning_eda_outputs/`. Every later step starts from these files.
+- **What is not in this repo:** the raw file `default of credit card clients.xls`. It is needed only to rerun Part 1 from scratch (see below). Download it from the UCI link above and place it in the repo root.
+
+## Setup
+
+We used Python 3.13.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 ```
-raw .xls -> Part 1 (split) -> Part 2 (LR probabilities) -> Part 3 (prediction sets) -> Part 4 (coverage, set size) -> report
+
+## Reproducing the results
+
+### Fast path (about 30 seconds)
+
+These steps start from the committed split and logistic-regression probabilities. They regenerate every conformal prediction number, table and figure in Sections 4–5 of the report.
+
+```bash
+python cp/run_cp.py                          # Part 3: prediction sets -> cp_outputs/cp_sets_test.csv
+pytest cp/                                   # Part 3: 13 unit tests
+python experiments/run_experiments.py        # Part 4: tables and figures for Section 5
+python experiments/verify_report_numbers.py  # checks every number quoted in Section 5 against the result files
 ```
-**Rule:** each part reads only the previous part's output files. Nobody refits the model or changes the split.
 
-## Interface: Part 3 -> Part 4
-`cp_outputs/cp_sets_test.csv`: marginal CP only, one row per (test customer, alpha), 6,000 x 3 = **18,000 rows**.
+### Full path from the raw data (about 3 minutes)
 
-| column | meaning |
+1. **Part 1, cleaning and split** (`Credit_Card_Cleaning_EDA_Colab.ipynb`). This notebook was written for Google Colab and reads the raw `.xls` from Google Drive. The cell to edit is the one under "1. Set up and read the data" that starts with `from google.colab import drive`.
+   - **In Colab:** set `file_path` in that cell to the file's location in your Drive.
+   - **Locally:** in that cell, delete the two `drive` lines and set `file_path = 'default of credit card clients.xls'`.
+   
+   It writes `cleaning_eda_outputs/`.
+2. **Part 2, logistic regression baseline** (`Credit_Card_LR_Baseline_Colab.ipynb`). This notebook runs in Colab or locally from the repo root without changes. It writes `baseline_lr_outputs/`.
+3. **Parts 3–4:** run the fast-path commands above.
+
+To run a notebook from the command line:
+
+```bash
+jupyter nbconvert --to notebook --execute --output executed.ipynb <notebook>.ipynb
+```
+
+### Reproducibility check
+
+On 5 December 2026 we reran the full path from the raw UCI file in a clean environment:
+
+- Python 3.13.17, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.9.1, on Windows 11.
+- Every output was compared with the committed version.
+
+Results:
+
+| Output | Result of the rerun |
 |---|---|
-| `ID`, `y_true`, `p_default` | from `lr_probs_test.csv` (`y_true` is copied through for evaluation only) |
-| `alpha` | 0.20, 0.10, 0.05 (targets 80/90/95%), fixed in advance |
-| `q_hat` | the single threshold for this alpha, computed from calibration probabilities and calibration labels only |
-| `in_set_0`, `in_set_1` | True if that label is in the prediction set. Both False = empty set, both True = {0,1} |
+| Part 1 split and cleaned data (`cleaning_eda_outputs/`) | Identical. File hashes also match `lr_baseline_metadata.json` once line endings are normalized. |
+| Part 2 probabilities and test metrics | Identical up to floating-point noise (max abs. difference 2e-12). The selected model is the same (C = 0.032). |
+| Part 3 prediction sets (18,000 rows) | Identical. All 13 unit tests pass. |
+| Part 4 result tables | Identical up to 1e-12. `verify_report_numbers.py` passes 36/36 checks. |
 
-Coverage of a row: `in_set_1` if `y_true == 1` else `in_set_0`. Set size: `in_set_0 + in_set_1`.
-Regenerate with `python cp/run_cp.py` (numpy/pandas only).
+The only differences beyond floating-point noise are in the Part 2 cross-validation grid. For weakly regularized settings (C ≥ 1), CV ROC-AUC varies in the fourth decimal across library versions, which is solver-convergence noise. This changes no selected hyperparameter and no reported result downstream.
 
-## Method (fixed)
-- Score `s(x, y) = 1 - p_hat(y | x)`; `k = ceil((n+1)(1-alpha))`; `q_hat` = k-th smallest calibration score (`+inf` if k > n).
-- Prediction set `{y : s(x, y) <= q_hat}`, ties included. With p = p_hat(default): 0 is in the set iff p <= q_hat, 1 is in the set iff p >= 1 - q_hat.
-- Model, hyperparameters, 60/20/20 split and alpha levels are fixed. Nothing is chosen using test-set coverage.
+## Where each part of the report comes from
 
-## Project history (scope decision)
-Standard split (marginal) CP was our original planned method. Class-conditional CP was an exploratory implementation that we decided **not** to include in the final project, to keep the focus on explaining and demonstrating one new method. It is not part of the official code, outputs, experiments or tests (it remains only in the git history). Part 2's notes (`docs/README_part1-2.md`, `REVIEW_RESPONSE.md`, `Baseline_Section.md`) were written before this decision and still mention a marginal vs class-conditional comparison; that is out of scope now.
+| Report section | Code | Outputs |
+|---|---|---|
+| 2 Data and experimental design | `Credit_Card_Cleaning_EDA_Colab.ipynb` | `cleaning_eda_outputs/` |
+| 3 Logistic regression baseline | `Credit_Card_LR_Baseline_Colab.ipynb` | `baseline_lr_outputs/` (metrics in `results_summary.json`, figures `fig_*.png`) |
+| 4 Split conformal prediction | `cp/conformal.py`, `cp/run_cp.py`, `cp/test_conformal.py` | `cp_outputs/cp_sets_test.csv` |
+| 5 Experimental results | `experiments/run_experiments.py`, `experiments/verify_report_numbers.py` | `experiments/results/*.csv`; Figures 5.1–5.2 are `report/figures/fig_4_set_composition.png` and `fig_4_coverage_by_class.png` |
 
-## Reproducing
-- Part 1 notebook runs **only in Colab** (it mounts Google Drive). Its outputs are already in the repo.
-- Part 2 notebook runs in Colab or locally from the repo root (about 1 minute).
-- Part 3: `pip install -r requirements.txt`, `python cp/run_cp.py`, `pytest cp/` (13 tests, including calibration-labels-only checks).
-- `docs/README_part1-2.md` is Part 1-2's handoff note (contents list, key results, CP quick start).
+See `experiments/README.md` for the contents of each Part 4 result file.
 
-## Working rules
-See `CONTRIBUTING.md`.
+## Method in brief
+
+- **Score:** s(x, y) = 1 − p̂(y | x).
+- **Threshold:** with n = 6,000 calibration customers and k = ⌈(n + 1)(1 − α)⌉, q̂ is the k-th smallest calibration score.
+- **Prediction set:** {y : s(x, y) ≤ q̂}.
+- **Fixed in advance:** α ∈ {0.20, 0.10, 0.05}, the model, its hyperparameters and the split.
+- **How labels are used:** q̂ uses calibration labels only. Test labels are used only to evaluate coverage and set size.
+
+## Repository layout
+
+```
+cleaning_eda_outputs/   Part 1: cleaned data, train/calibration/test CSVs, split_membership.csv
+baseline_lr_outputs/    Part 2: LR probabilities, metrics, model (.joblib), figures
+cp/                     Part 3: conformal prediction code and unit tests
+cp_outputs/             Part 3: prediction sets for the test set
+experiments/            Part 4: evaluation script, report-number check, results/
+report/                 report sections (Markdown/LaTeX) and figures/
+```
+
+## Team
+
+| Part | Member |
+|---|---|
+| 1 Data and EDA | Ethan |
+| 2 Logistic regression baseline | Gloria |
+| 3 Conformal prediction implementation | Yuqi |
+| 4 Experiments and results | Xiyun |
+| 5 Research, report and slides | Jiayin |
