@@ -94,7 +94,8 @@ baseline_lr_outputs/    Part 2: LR probabilities, metrics, model (.joblib), figu
 cp/                     Part 3: conformal prediction code and unit tests
 cp_outputs/             Part 3: prediction sets for the test set
 experiments/            Part 4: evaluation script, report-number check, results/
-report/                 report sections (Markdown/LaTeX) and figures/
+report/                 Section 5 text (Markdown and LaTeX) and its figures
+docs/                   Part 1-2 notes: baseline write-up, review response, handoff README
 ```
 
 ## Team
